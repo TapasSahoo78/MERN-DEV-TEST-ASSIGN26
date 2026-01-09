@@ -17,7 +17,7 @@ import rateLimiter from './middleware/rateLimiter.middleware';
 import requestLogger from './middleware/logger.middleware';
 
 // Import routes
-// import authRoutes from './routes/auth.routes';
+import authRoutes from './routes/auth.routes';
 // import postRoutes from './routes/post.routes';
 // import commentRoutes from './routes/comment.routes';
 // import adminRoutes from './routes/admin.routes';
@@ -54,28 +54,54 @@ class App {
                     styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
                     fontSrc: ["'self'", "https://fonts.gstatic.com"],
                     imgSrc: ["'self'", "data:", "https:"],
-                    scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
-                    connectSrc: ["'self'", config.security.corsOrigin.join(', ')],
+                    scriptSrc: ["'self'", "'unsafe-inline'"],
+                    connectSrc: ["'self'", "http://localhost:3000", "ws://localhost:3000"],
                 },
             },
+            crossOriginEmbedderPolicy: false,
+            crossOriginResourcePolicy: { policy: "cross-origin" },
         }));
 
-        // CORS configuration
-        this.app.use(
-            cors({
-                origin: config.security.corsOrigin,
-                credentials: true,
-                methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-                allowedHeaders: [
-                    'Content-Type',
-                    'Authorization',
-                    'X-Requested-With',
-                    'Accept',
-                    'Origin',
-                    'Access-Control-Allow-Headers',
-                ],
-            })
-        );
+        // CORS configuration - VERY IMPORTANT
+        const corsOptions = {
+            origin: (origin: string | undefined, callback: Function) => {
+                // Allow requests with no origin (like mobile apps or curl requests)
+                if (!origin) return callback(null, true);
+
+                const allowedOrigins = [
+                    'http://localhost:3000',
+                    'http://localhost:3001',
+                    'http://127.0.0.1:3000',
+                    'http://127.0.0.1:3001',
+                    'https://your-production-domain.com', // Add your production domain
+                ];
+
+                if (allowedOrigins.indexOf(origin) !== -1 || process.env.NODE_ENV === 'development') {
+                    callback(null, true);
+                } else {
+                    callback(new Error('Not allowed by CORS'));
+                }
+            },
+            credentials: true, // Allow cookies to be sent
+            methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+            allowedHeaders: [
+                'Content-Type',
+                'Authorization',
+                'X-Requested-With',
+                'Accept',
+                'Origin',
+                'Access-Control-Allow-Headers',
+                'Access-Control-Request-Headers',
+                'Access-Control-Request-Method',
+                'X-Refresh-Token',
+            ],
+            exposedHeaders: ['Content-Range', 'X-Content-Range', 'Authorization', 'X-Refresh-Token'],
+            maxAge: 86400, // 24 hours
+        };
+
+        // Handle preflight requests
+        this.app.options('*', cors(corsOptions));
+        this.app.use(cors(corsOptions));
 
         // Body parsers
         this.app.use(express.json({ limit: '10mb' }));
@@ -118,7 +144,7 @@ class App {
         }
         this.app.use(requestLogger);
 
-        // Static files (if needed)
+        // Static files
         this.app.use('/uploads', express.static('uploads'));
 
         // Request logging
@@ -126,6 +152,7 @@ class App {
             logger.info(`${req.method} ${req.url}`, {
                 ip: req.ip,
                 userAgent: req.get('user-agent'),
+                origin: req.get('origin'),
             });
             next();
         });
@@ -137,10 +164,10 @@ class App {
 
     private initializeRoutes(): void {
         // API routes
-        // this.app.use('/api/v1/auth', authRoutes);
-        // this.app.use('/api/v1/posts', postRoutes);
-        // this.app.use('/api/v1/comments', commentRoutes);
-        // this.app.use('/api/v1/admin', adminRoutes);
+        this.app.use('/api/auth', authRoutes);
+        // this.app.use('/api/posts', postRoutes);
+        // this.app.use('/api/comments', commentRoutes);
+        // this.app.use('/api/admin', adminRoutes);
         this.app.use('/api/health', healthRoutes);
 
         // API documentation route

@@ -1,6 +1,0 @@
-2026-01-08 04:42:19:4219 [ERROR]: Not Found - /favicon.ico {
-  "stack": "Error: Not Found - /favicon.ico\n    at /home/tapas-sahoo/Desktop/blog-system/backend/src/app.ts:182:27\n    at Layer.handleRequest (/home/tapas-sahoo/Desktop/blog-system/backend/node_modules/router/lib/layer.js:152:17)\n    at trimPrefix (/home/tapas-sahoo/Desktop/blog-system/backend/node_modules/router/index.js:342:13)\n    at /home/tapas-sahoo/Desktop/blog-system/backend/node_modules/router/index.js:297:9\n    at processParams (/home/tapas-sahoo/Desktop/blog-system/backend/node_modules/router/index.js:582:12)\n    at next (/home/tapas-sahoo/Desktop/blog-system/backend/node_modules/router/index.js:291:5)\n    at /home/tapas-sahoo/Desktop/blog-system/backend/src/app.ts:130:13\n    at Layer.handleRequest (/home/tapas-sahoo/Desktop/blog-system/backend/node_modules/router/lib/layer.js:152:17)\n    at trimPrefix (/home/tapas-sahoo/Desktop/blog-system/backend/node_modules/router/index.js:342:13)\n    at /home/tapas-sahoo/Desktop/blog-system/backend/node_modules/router/index.js:297:9",
-  "path": "/favicon.ico",
-  "method": "GET",
-  "ip": "::ffff:127.0.0.1"
-}
